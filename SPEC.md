@@ -32,7 +32,7 @@ Tài liệu đặc tả kỹ thuật chi tiết để **Agent 1** và **Agent 2*
   .venv/bin/pip install --upgrade pip
   .venv/bin/pip install -r requirements.txt
   ```
-- Kiểm tra PyTorch + CUDA nhận đúng GPU RTX 3050 (`compute capability 8.6`, `bf16` supported):
+- Kiểm tra PyTorch + CUDA nhận đúng GPU RTX 4050 Laptop (`compute capability 8.9`, `bf16` supported). Trên Windows dùng `.venv/Scripts/python` và cài torch bản CUDA (`--index-url https://download.pytorch.org/whl/cu128`):
   ```bash
   .venv/bin/python -c "import torch, transformers, peft; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0), torch.cuda.get_device_capability(0))"
   ```
@@ -41,6 +41,7 @@ Tài liệu đặc tả kỹ thuật chi tiết để **Agent 1** và **Agent 2*
   .venv/bin/python -m pytest -q tests
   ```
 - **Điều kiện nghiệm thu:** `43 passed` (0 failed, 0 skipped).
+- **Ghi chú môi trường thực tế của Agent 1 (Windows 11):** Windows Application Control chặn DLL `_regex` trong `.venv` mới tạo, nên Agent 1 chạy bằng Python 3.12 hệ thống (torch `2.11.0+cu128` cài từ wheel `download.pytorch.org`, transformers `5.26.0`, peft `0.22.0`). Gói `kernels` cũng bị chặn nên đã gỡ, và mọi lệnh load model chạy với biến môi trường `USE_HUB_KERNELS=NO` (cờ chính thức của transformers 5.x để tắt hub kernels; không đổi kết quả số học).
 
 ### 2.2. CP1 · Mask Audit (`steps/1_mask_audit.py`)
 - Chạy `--mode everything` trước để quan sát số token và kiểm chứng `tool results supervised?: True` khi không mask:
@@ -70,7 +71,7 @@ Tài liệu đặc tả kỹ thuật chi tiết để **Agent 1** và **Agent 2*
   .venv/bin/python steps/2_train.py --smoke --batch 1
   ```
   - Kiểm tra tồn tại `adapters/n21-lora-smoke/adapter_config.json` và không lỗi OOM.
-- **Full run** trên Contract A (`tool`), cấu hình chuẩn của lab (`r=16`, `α=32`, `all-linear`, `lr=2e-4`, `epochs=1.0`, `effective_batch=8`), chỉ thay `--batch 1` (`accum=8`) để vừa 4 GB VRAM:
+- **Full run** trên Contract A (`tool`), cấu hình chuẩn của lab (`r=16`, `α=32`, `all-linear`, `lr=2e-4`, `epochs=1.0`, `effective_batch=8`), chỉ thay `--batch 1` (`accum=8`) để vừa 6 GB VRAM của laptop:
   ```bash
   .venv/bin/python steps/2_train.py --batch 1
   ```
@@ -84,7 +85,7 @@ Tài liệu đặc tả kỹ thuật chi tiết để **Agent 1** và **Agent 2*
 
 ### 2.4. Cập nhật tài liệu Phần 1
 - `submission/REPORT.md`: điền header (trừ `Link adapter / GGUF`), `## 1 · Mask audit`, và `## 2 · Train` bằng đúng số thực đo từ `results/mask_audit.json` và `results/train_meta.json`. Giữ nguyên các ô `[điền …]` / `[số]` ở `§3`, `§4`, `§5`.
-- `TEAM.md`: điền tên nhóm `NhomTenLaNhom`, lớp `L3A`, repo `K5-L3A-Track3-Day21-NhomTenLaNhom-LoRASFT`, dòng 1 (`Phạm Trường Chinh`, `2A202603426`) và mục `## PhamTruongChinh-2A202603426` (`50%`).
+- `TEAM.md`: điền tên nhóm `NhomTenLaNhom`, lớp `L3A`, repo `K5-L3A-Track3-Day21-NhomTenLaNhom-LoRASFT`, dòng 1 (`Phạm Trung Kiên`, `2A202603479`) và mục `## PhamTrungKien-2A202603479` (`50%`).
 - Chạy `.venv/bin/python verify.py` để xác nhận 2 dòng kiểm tra CP1 đạt `PASS` và adapter `adapters/n21-lora` được nhận diện.
 
 ---
@@ -150,7 +151,7 @@ Khuyến nghị thực hiện theo thứ tự ưu tiên chi phí thời gian th�
    - Điền bảng `## 4` khớp `results/export.json` và nhận xét về chênh lệch điểm + chat template trong GGUF.
    - Điền `## 5 · Điều chúng tôi chưa chắc` (giới hạn số task, `k=3`, 1 seed, `--limit` nếu có).
    - Xoá hết mọi `[điền …]` / `[số]` còn sót.
-3. Điền phần Thành viên 2 trong `TEAM.md` (dòng 2 bảng + mục `## HoVaTen-MSSV`, đóng góp `50%`).
+3. Điền phần Thành viên 2 trong `TEAM.md` (dòng 2 bảng: `Phạm Trường Chinh`, `2A202603426` + mục `## PhamTruongChinh-2A202603426`, đóng góp `50%`).
 4. Chạy kiểm tra cuối cùng:
    ```bash
    .venv/bin/python verify.py

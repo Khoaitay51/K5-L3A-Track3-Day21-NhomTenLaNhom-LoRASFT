@@ -19,8 +19,8 @@
 
 | Thành viên | Vai trò | Phạm vi công việc | Tiêu chí Rubric phụ trách | Thời gian dự kiến |
 |---|---|---|---|---|
-| **Agent 1 (Trưởng nhóm):** Phạm Trường Chinh (`2A202603426`) | Setup, Data/Mask, Train (Phần 1) | Lập `PLAN.md`, `SPEC.md`; cài môi trường `.venv` + chạy 43 unit test; **CP1** (`1_mask_audit.py` + nhận xét `submission/mask_audit.md`); **CP2** (`2_train.py --smoke` & full train `adapters/n21-lora`); lưu `results/train_meta.json`; điền `submission/REPORT.md` (§1, §2, header) & `TEAM.md` (Phần 1). | CP1 Mask audit (**15đ**) + CP2 Dữ liệu & held-out (**20đ**) | ~55–65 phút |
-| **Agent 2 (Thành viên 2):** `[điền họ tên - MSSV]` | Eval, Export, Báo cáo cuối & Bonus (Phần 2) | Nhận bàn giao `adapters/n21-lora`; **CP3** (`3_compare.py` so sánh base best prompt vs adapted & regression SQL); **CP4** (`4_export.py` merge → GGUF f16/Q8_0/Q4_K_M → serve & đo lại dev slice); upload adapter + GGUF lên Drive/HF; thí nghiệm Bonus (tùy chọn); hoàn thiện `submission/REPORT.md` (§3, §4, §5, link); cập nhật `TEAM.md` (Phần 2); chạy `python verify.py` đạt `0 FAIL`. | CP3 So sánh công bằng (**25đ**) + CP3 Regression (**15đ**) + CP4 Round-trip export (**10đ**) + Trung thực (**15đ**) + Bonus (tối đa **+10đ**) | ~45–60 phút |
+| **Agent 1 (Thành viên 1):** Phạm Trung Kiên (`2A202603479`) | Setup, Data/Mask, Train (Phần 1) | Cài môi trường `.venv` + chạy 43 unit test; **CP1** (`1_mask_audit.py` + nhận xét `submission/mask_audit.md`); **CP2** (`2_train.py --smoke` & full train `adapters/n21-lora`); lưu `results/train_meta.json`; điền `submission/REPORT.md` (§1, §2, header) & `TEAM.md` (Phần 1). | CP1 Mask audit (**15đ**) + CP2 Dữ liệu & held-out (**20đ**) | ~55–65 phút |
+| **Agent 2 (Trưởng nhóm, chủ repo):** Phạm Trường Chinh (`2A202603426`) | Eval, Export, Báo cáo cuối & Bonus (Phần 2) | Lập `PLAN.md`, `SPEC.md`; nhận bàn giao `adapters/n21-lora`; **CP3** (`3_compare.py` so sánh base best prompt vs adapted & regression SQL); **CP4** (`4_export.py` merge → GGUF f16/Q8_0/Q4_K_M → serve & đo lại dev slice); upload adapter + GGUF lên Drive/HF; thí nghiệm Bonus (tùy chọn); hoàn thiện `submission/REPORT.md` (§3, §4, §5, link); cập nhật `TEAM.md` (Phần 2); chạy `python verify.py` đạt `0 FAIL`. | CP3 So sánh công bằng (**25đ**) + CP3 Regression (**15đ**) + CP4 Round-trip export (**10đ**) + Trung thực (**15đ**) + Bonus (tối đa **+10đ**) | ~45–60 phút |
 
 ---
 
@@ -28,8 +28,8 @@
 
 | File / Thư mục | Agent 1 (Phần 1) | Agent 2 (Phần 2) | Ghi chú |
 |---|---|---|---|
-| `PLAN.md`, `SPEC.md` | **Tạo & sở hữu** | Chỉ đọc & làm theo | Tham chiếu chuẩn bàn giao |
-| `TEAM.md` | Điền header, dòng 1 bảng & `## PhamTruongChinh-2A202603426` | Điền dòng 2 bảng & `## <HoVaTen>-<MSSV>` | Mỗi người cập nhật cột `Đã nộp link LMS` sau khi nộp |
+| `PLAN.md`, `SPEC.md` | Đọc & làm theo (cập nhật phần cứng của mình) | **Tạo & sở hữu** | Tham chiếu chuẩn bàn giao |
+| `TEAM.md` | Điền header, dòng 1 bảng & `## PhamTrungKien-2A202603479` | Điền dòng 2 bảng & `## PhamTruongChinh-2A202603426` | Mỗi người cập nhật cột `Đã nộp link LMS` sau khi nộp |
 | `submission/mask_audit.md`, `results/mask_audit.json` | **Tạo, viết nhận xét, xoá `<!-- auto -->`** | Không sửa | CP1 deliverable |
 | `adapters/n21-lora/` (gitignored) | **Train & tạo artifact** | Đọc để chạy CP3/CP4 & upload HF/Drive | Không commit vào git |
 | `results/train_meta.json` | **Copy từ `adapters/n21-lora/train_meta.json`** | Đọc để đối chiếu nếu cần | Commit vào git để lưu bằng chứng CP2 |
@@ -42,12 +42,13 @@
 ## 4. Ràng buộc phần cứng & Chiến lược bàn giao
 
 ### Phần cứng tại máy Agent 1
-- **GPU:** `NVIDIA GeForce RTX 3050` (**4 GB VRAM**, kiến trúc Ampere compute `8.6` → `labkit/device.py` tự chọn `cuda` + `bf16`).
+- **GPU:** `NVIDIA GeForce RTX 4050 Laptop` (**6 GB VRAM**, kiến trúc Ada compute `8.9` → `labkit/device.py` tự chọn `cuda` + `bf16`).
 - **Lưu ý VRAM khi train (`steps/2_train.py`):**
-  - Mặc định của script trên CUDA là `batch_size=2`. Với vocabulary 151,936 của Qwen3, logits cross-entropy ở batch 2 dễ gây CUDA OOM trên 4 GB VRAM.
-  - **Giải pháp:** Bắt buộc chạy với `--batch 1`. Vì `effective_batch=8` cố định trong `labkit/train.py`, Trainer tự đặt `gradient_accumulation_steps=8` (tương đương toán học với `batch=2, accum=4`, không đổi hyperparameters `r=16, α=32, lr=2e-4, epochs=1.0`).
+  - Mặc định của script trên CUDA là `batch_size=2`. Với vocabulary 151,936 của Qwen3, logits cross-entropy ở batch 2 dễ gây CUDA OOM trên laptop 6 GB VRAM (≈1.2 GB đã bị màn hình chiếm).
+  - **Thực tế (RTX 4050 6 GB):** smoke run với batch mặc định `2` (accum 4) chạy không OOM, nên full run giữ nguyên batch 2 — đúng config chuẩn của lab. Nếu máy khác bị OOM thì mới dùng phương án dưới.
+  - **Phương án dự phòng:** chạy với `--batch 1`. Vì `effective_batch=8` cố định trong `labkit/train.py`, Trainer tự đặt `gradient_accumulation_steps=8` (tương đương toán học với `batch=2, accum=4`, không đổi hyperparameters `r=16, α=32, lr=2e-4, epochs=1.0`).
 - **Lưu ý VRAM khi eval (`steps/3_compare.py`):**
-  - `HFBackend` chạy ở `bf16` trên Ampere (`compute >= 8.0`). Trên GPU 4 GB nên dùng `--batch 4` (thay vì mặc định `16`) để tránh OOM khi độ dài context prompt `few-shot` tăng. Trên Colab T4 (16 GB VRAM, `fp32` theo `labkit/generate.py`) có thể giữ `--batch 8` hoặc `16`.
+  - `HFBackend` chạy ở `bf16` trên Ampere (`compute >= 8.0`). Trên GPU 4–6 GB nên dùng `--batch 4` (thay vì mặc định `16`) để tránh OOM khi độ dài context prompt `few-shot` tăng. Trên Colab T4 (16 GB VRAM, `fp32` theo `labkit/generate.py`) có thể giữ `--batch 8` hoặc `16`.
   - Nếu máy Agent 2 quá chậm hoặc không có GPU: có thể chuyển sang Colab T4 (`notebooks/Lab21_colab.ipynb`), hoặc dùng `--limit 20` nhất quán cho mọi run (ghi rõ trong `REPORT.md §5`), hoặc dùng adapter tham chiếu của GV với cờ bắt buộc `--label recorded`.
 
 ### Bàn giao từ Agent 1 → Agent 2
