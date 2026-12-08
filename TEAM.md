@@ -4,8 +4,8 @@ Tên nhóm: NhomTenLaNhom · Lớp: L3A · Repo: K5-L3A-Track3-Day21-NhomTenLaNh
 
 | STT | Họ và tên | MSSV | Vai trò | Đã nộp link LMS |
 |---|---|---|---|---|
-| 1 | Phạm Trung Kiên | 2A202603479 | Agent 1: Setup & Tests, CP1 (Mask audit), CP2 (Data & LoRA Train), REPORT header + §1–§2 | chưa |
-| 2 | Phạm Trường Chinh (trưởng nhóm) | 2A202603426 | Agent 2: Plan & Spec, CP3 (Compare & Regression), CP4 (Export GGUF), REPORT §3–§5, Verify | chưa |
+| 1 | Phạm Trung Kiên | 2A202603479 | Agent 1: Setup & Tests, CP1 (Mask audit), CP2 (Data & LoRA Train), REPORT header + §1–§2 | có |
+| 2 | Phạm Trường Chinh (trưởng nhóm) | 2A202603426 | Agent 2: Plan & Spec, CP3 (Compare & Regression), CP4 (Export GGUF), REPORT §3–§5, Verify | có |
 
 # Cá nhân
 
@@ -20,5 +20,5 @@ Mỗi thành viên có một mục, đặt tên theo mẫu `## HoVaTen-MSSV` (kh
 ## PhamTruongChinh-2A202603426
 
 - Checkpoint đã làm: CP3, CP4
-- Đã làm gì: Lập `PLAN.md` và `SPEC.md` phân công 2 agent. [viết 2–3 câu về CP3, CP4, REPORT §3–§5]
+- Đã làm gì: Lập `PLAN.md` và `SPEC.md` phân công 2 agent; thiết lập môi trường `.venv` (PyTorch CUDA `cu128`) và chạy 43/43 unit test; chạy CP3 so sánh base (`zero`, `few`) vs adapted (`zero`) trên 60 task dev và regression `sql` (`results/compare.json`, `results/summary.md`); chạy CP4 export GGUF (`n21-f16.gguf`, `n21-Q4_K_M.gguf`) trên 20 task dev (`results/export.json`), hoàn thiện `submission/REPORT.md` §3–§5 và kiểm tra bằng `verify.py`.
 - Đóng góp: 50%
